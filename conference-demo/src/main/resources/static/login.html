@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: sans-serif;
+            background: #f5f5f3;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-card {
+            background: #fff;
+            border: 1px solid #e5e5e5;
+            border-radius: 12px;
+            padding: 2rem;
+            width: 100%;
+            max-width: 360px;
+        }
+
+        .login-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 1.75rem;
+        }
+
+        .login-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background: #f5f5f3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #888;
+            font-size: 18px;
+        }
+
+        .login-title {
+            font-size: 17px;
+            font-weight: 500;
+            color: #111;
+        }
+
+        .field { margin-bottom: 1rem; }
+
+        .field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: #666;
+            margin-bottom: 6px;
+        }
+
+        .field-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .field-wrap .field-icon {
+            position: absolute;
+            left: 10px;
+            font-size: 16px;
+            color: #aaa;
+            pointer-events: none;
+        }
+
+        .field-wrap input {
+            width: 100%;
+            padding: 8px 36px 8px 34px;
+            font-size: 14px;
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
+            outline: none;
+            background: #fff;
+            color: #111;
+            transition: border-color 0.15s;
+        }
+
+        .field-wrap input:focus { border-color: #aaa; }
+        .field-wrap input::placeholder { color: #bbb; }
+
+        .toggle-pw {
+            position: absolute;
+            right: 8px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 4px;
+            color: #aaa;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+        }
+
+        .toggle-pw:hover { color: #666; }
+
+        .login-btn {
+            width: 100%;
+            padding: 9px;
+            font-size: 14px;
+            font-weight: 500;
+            margin-top: 0.5rem;
+            cursor: pointer;
+            border-radius: 8px;
+            border: 1px solid #e5e5e5;
+            background: #fff;
+            color: #111;
+            transition: background 0.15s;
+        }
+
+        .login-btn:hover { background: #f5f5f3; }
+        .login-btn:active { transform: scale(0.98); }
+
+        #loginMsg {
+            margin-top: 0.75rem;
+            font-size: 13px;
+            min-height: 18px;
+            color: #666;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-card">
+    <div class="login-header">
+        <div class="login-icon">
+            <i class="ti ti-user"></i>
+        </div>
+        <p class="login-title">Sign in to your account</p>
+    </div>
+
+    <div class="field">
+        <label for="loginEmail">Email</label>
+        <div class="field-wrap">
+            <i class="ti ti-mail field-icon"></i>
+            <input id="loginEmail" type="email" placeholder="you@example.com" autocomplete="email" />
+        </div>
+    </div>
+
+    <div class="field">
+        <label for="loginPassword">Password</label>
+        <div class="field-wrap">
+            <i class="ti ti-lock field-icon"></i>
+            <input id="loginPassword" type="password" placeholder="Enter your password" autocomplete="current-password" />
+            <button class="toggle-pw" type="button" onclick="togglePw()" aria-label="Show password">
+                <i class="ti ti-eye" id="eyeIcon"></i>
+            </button>
+        </div>
+    </div>
+
+    <button class="login-btn" onclick="login()">Sign in</button>
+    <p id="loginMsg"></p>
+</div>
+
+<script src="/js/apps.js"></script>
+<script>
+    function togglePw() {
+        const pw = document.getElementById('loginPassword');
+        const icon = document.getElementById('eyeIcon');
+        const btn = document.querySelector('.toggle-pw');
+        if (pw.type === 'password') {
+            pw.type = 'text';
+            icon.className = 'ti ti-eye-off';
+            btn.setAttribute('aria-label', 'Hide password');
+        } else {
+            pw.type = 'password';
+            icon.className = 'ti ti-eye';
+            btn.setAttribute('aria-label', 'Show password');
+        }
+    }
+</script>
+
+</body>
+</html>

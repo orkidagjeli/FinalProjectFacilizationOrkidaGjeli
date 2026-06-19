@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register User</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+          background: #f5f5f3;
+          min-height: 100vh;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 1rem;
+        }
+
+        .form-wrap {
+          width: 100%;
+          max-width: 460px;
+          padding: 2rem;
+          background: #fff;
+          border: 0.5px solid rgba(0,0,0,0.12);
+          border-radius: 12px;
+        }
+
+        .form-header { text-align: center; margin-bottom: 2rem; }
+
+        .form-avatar {
+          width: 56px; height: 56px;
+          border-radius: 50%;
+          background: #f5f5f3;
+          border: 0.5px solid rgba(0,0,0,0.1);
+          display: flex; align-items: center; justify-content: center;
+          margin: 0 auto 1rem;
+        }
+
+        .form-avatar i { font-size: 24px; color: #888; }
+
+        .form-title { font-size: 18px; font-weight: 500; color: #111; margin-bottom: 4px; }
+        .form-sub { font-size: 14px; color: #888; }
+
+        .field { margin-bottom: 1rem; }
+
+        .field label {
+          display: block;
+          font-size: 13px;
+          font-weight: 500;
+          color: #555;
+          margin-bottom: 6px;
+        }
+
+        .input-wrap {
+          position: relative;
+          display: flex;
+          align-items: center;
+        }
+
+        .input-wrap i {
+          position: absolute;
+          left: 11px;
+          font-size: 16px;
+          color: #aaa;
+        }
+
+        .input-wrap input {
+          width: 100%;
+          padding: 9px 12px 9px 36px;
+          font-size: 14px;
+          border: 0.5px solid rgba(0,0,0,0.2);
+          border-radius: 8px;
+          background: #fafafa;
+          outline: none;
+        }
+
+        .input-wrap input:focus {
+          border-color: rgba(0,0,0,0.4);
+        }
+
+        .submit-btn {
+          width: 100%;
+          padding: 10px;
+          font-size: 14px;
+          font-weight: 500;
+          border-radius: 8px;
+          border: none;
+          background: #111;
+          color: #fff;
+          cursor: pointer;
+          margin-top: 1.5rem;
+        }
+
+        .submit-btn:disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
+        }
+
+        .toast {
+          display: none;
+          align-items: center;
+          gap: 8px;
+          padding: 10px 14px;
+          border-radius: 8px;
+          font-size: 13px;
+          margin-bottom: 1rem;
+        }
+
+        .toast.success {
+          background: #eaf3de;
+          color: #3b6d11;
+          border: 0.5px solid #97c459;
+          display: flex;
+        }
+
+        .toast.error {
+          background: #fcebeb;
+          color: #a32d2d;
+          border: 0.5px solid #f09595;
+          display: flex;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .spin { animation: spin 1s linear infinite; }
+    </style>
+</head>
+
+<body>
+
+<div class="form-wrap">
+
+    <div class="form-header">
+        <div class="form-avatar"><i class="ti ti-user-plus"></i></div>
+        <p class="form-title">Register new user</p>
+        <p class="form-sub">Add a new user to the system</p>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <div class="field">
+        <label>Username</label>
+        <div class="input-wrap">
+            <i class="ti ti-user"></i>
+            <input type="text" id="username" placeholder="janesmith" />
+        </div>
+    </div>
+
+    <div class="field">
+        <label>Email</label>
+        <div class="input-wrap">
+            <i class="ti ti-mail"></i>
+            <input type="email" id="email" placeholder="jane@example.com" />
+        </div>
+    </div>
+
+    <div class="field">
+        <label>Password</label>
+        <div class="input-wrap">
+            <i class="ti ti-lock"></i>
+            <input type="password" id="password" placeholder="min 8 characters" />
+        </div>
+    </div>
+
+    <button class="submit-btn" id="submitBtn">
+        <i class="ti ti-user-check"></i>
+        Register user
+    </button>
+
+</div>
+
+<script>
+    function showToast(message, type) {
+      const toast = document.getElementById('toast');
+      toast.className = `toast ${type}`;
+      toast.innerHTML = message;
+      toast.style.display = 'flex';
+
+      setTimeout(() => {
+        toast.style.display = 'none';
+      }, 3000);
+    }
+
+    document.getElementById('submitBtn').addEventListener('click', () => {
+
+      const username = document.getElementById('username').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      if (!username || !email || !password) {
+        showToast('Please fill in all fields.', 'error');
+        return;
+      }
+
+      if (password.length < 8) {
+        showToast('Password must be at least 8 characters.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('submitBtn');
+      btn.innerHTML = '<i class="ti ti-loader-2 spin"></i> Registering...';
+      btn.disabled = true;
+
+      fetch('http://localhost:8081/api/users', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          username: username,
+          email: email,
+          password: password
+        })
+      })
+      .then(res => {
+        if (!res.ok) throw new Error();
+        return res.json();
+      })
+      .then(() => {
+        showToast('User created successfully!', 'success');
+
+        setTimeout(() => {
+          window.location.href = 'dashboard.html';
+        }, 1200);
+      })
+      .catch(() => {
+        showToast('Error creating user.', 'error');
+        btn.innerHTML = '<i class="ti ti-user-check"></i> Register user';
+        btn.disabled = false;
+      });
+
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Task Tracker Dashboard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+          background: #f5f5f3; min-height: 100vh; color: #111;
+        }
+
+        /* HEADER */
+        header {
+          background: #fff; border-bottom: 0.5px solid rgba(0,0,0,0.1);
+          padding: 0 2rem; height: 60px;
+          display: flex; align-items: center; justify-content: space-between;
+          position: sticky; top: 0; z-index: 100;
+        }
+        .header-left { display: flex; align-items: center; gap: 10px; }
+        .header-logo {
+          width: 32px; height: 32px; border-radius: 8px; background: #111;
+          display: flex; align-items: center; justify-content: center;
+        }
+        .header-logo i { color: #fff; font-size: 18px; }
+        .header-title { font-size: 16px; font-weight: 600; }
+        .header-right { display: flex; align-items: center; gap: 8px; }
+
+        /* BUTTONS */
+        .btn {
+          display: inline-flex; align-items: center; gap: 6px;
+          padding: 7px 14px; font-size: 13px; font-weight: 500;
+          border-radius: 8px; border: none; cursor: pointer;
+          transition: opacity 0.15s, transform 0.1s;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn-primary { background: #111; color: #fff; }
+        .btn-primary:hover { opacity: 0.85; }
+        .btn-ghost { background: transparent; color: #555; border: 0.5px solid rgba(0,0,0,0.15); }
+        .btn-ghost:hover { background: #f0f0ee; }
+        .btn-danger { background: #fcebeb; color: #a32d2d; border: 0.5px solid #f09595; }
+        .btn-sm { padding: 5px 10px; font-size: 12px; }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .icon-btn {
+          background: none; border: none; cursor: pointer; padding: 4px 6px;
+          border-radius: 6px; color: #888; font-size: 14px;
+          display: inline-flex; align-items: center; transition: background 0.15s;
+        }
+        .icon-btn:hover { background: #f0f0ee; color: #111; }
+        .icon-btn.danger:hover { background: #fcebeb; color: #a32d2d; }
+
+        /* LAYOUT */
+        .main { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+
+        /* STATS */
+        .stats-grid {
+          display: grid; grid-template-columns: repeat(3, 1fr);
+          gap: 12px; margin-bottom: 1.5rem;
+        }
+        .stat-card {
+          background: #fff; border: 0.5px solid rgba(0,0,0,0.1);
+          border-radius: 12px; padding: 1.25rem 1.5rem;
+          display: flex; align-items: center; gap: 14px;
+        }
+        .stat-icon {
+          width: 42px; height: 42px; border-radius: 10px;
+          display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .stat-icon i { font-size: 20px; }
+        .stat-icon.blue { background: #eff6ff; color: #2563eb; }
+        .stat-icon.green { background: #f0fdf4; color: #16a34a; }
+        .stat-icon.orange { background: #fff7ed; color: #ea580c; }
+        .stat-label { font-size: 12px; color: #888; margin-bottom: 2px; }
+        .stat-value { font-size: 26px; font-weight: 600; }
+
+        /* CONTENT GRID */
+        .content-grid {
+          display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+        }
+
+        /* CARDS */
+        .card {
+          background: #fff; border: 0.5px solid rgba(0,0,0,0.1);
+          border-radius: 12px; padding: 1.25rem;
+        }
+        .card-header {
+          display: flex; align-items: center; justify-content: space-between;
+          margin-bottom: 1rem;
+        }
+        .card-title { font-size: 14px; font-weight: 600; }
+
+        /* PROJECT CARDS */
+        .project-card {
+          display: flex; align-items: center; justify-content: space-between;
+          padding: 10px 12px; border: 0.5px solid rgba(0,0,0,0.08);
+          border-radius: 8px; background: #fafafa; margin-bottom: 8px;
+          transition: border-color 0.15s;
+        }
+        .project-card:hover { border-color: rgba(0,0,0,0.2); }
+        .project-name { font-size: 13px; font-weight: 500; }
+        .project-meta { font-size: 12px; color: #888; margin-top: 2px; }
+        .project-owner { font-size: 11px; color: #aaa; margin-top: 3px; display: flex; align-items: center; gap: 4px; }
+        .project-actions { display: flex; gap: 4px; flex-shrink: 0; }
+
+        /* PAGINATION */
+        .pagination {
+          display: flex; align-items: center; justify-content: center;
+          gap: 10px; margin-top: 10px; font-size: 13px; color: #555;
+        }
+        .page-btn {
+          background: none; border: 0.5px solid rgba(0,0,0,0.15);
+          border-radius: 6px; padding: 4px 8px; cursor: pointer;
+          display: flex; align-items: center;
+        }
+        .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .page-btn:hover:not(:disabled) { background: #f0f0ee; }
+
+        /* FILTER PILLS */
+        .filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1rem; }
+        .filter-btn {
+          padding: 4px 12px; font-size: 12px; font-weight: 500;
+          border-radius: 20px; border: 0.5px solid rgba(0,0,0,0.15);
+          background: transparent; color: #555; cursor: pointer; transition: all 0.15s;
+        }
+        .filter-btn.active, .filter-btn:hover { background: #111; color: #fff; border-color: #111; }
+
+        /* TASK CARDS */
+        .task-card {
+          padding: 10px 12px; border: 0.5px solid rgba(0,0,0,0.08);
+          border-radius: 8px; background: #fafafa; margin-bottom: 8px;
+        }
+        .task-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+        .task-title { font-size: 13px; font-weight: 500; }
+        .task-badges { display: flex; gap: 4px; flex-shrink: 0; }
+        .task-desc { font-size: 12px; color: #888; margin-bottom: 6px; }
+        .task-footer { display: flex; align-items: center; gap: 12px; font-size: 11px; color: #aaa; }
+        .task-footer i { font-size: 12px; }
+
+        /* BADGES */
+        .badge {
+          display: inline-flex; align-items: center;
+          padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 500;
+        }
+        .badge-low { background: #f0fdf4; color: #16a34a; }
+        .badge-medium { background: #fff7ed; color: #ea580c; }
+        .badge-high { background: #fef2f2; color: #dc2626; }
+        .badge-todo { background: #f5f5f3; color: #555; }
+        .badge-progress { background: #eff6ff; color: #2563eb; }
+        .badge-completed { background: #f0fdf4; color: #16a34a; }
+
+        /* CREATE TASK */
+        .create-card { grid-column: 1 / -1; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+        .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+
+        .field label { display: block; font-size: 12px; font-weight: 500; color: #555; margin-bottom: 5px; }
+        .input-wrap { position: relative; display: flex; align-items: center; }
+        .input-wrap > i { position: absolute; left: 10px; font-size: 15px; color: #aaa; pointer-events: none; }
+        .input-wrap input, .input-wrap select, .input-wrap textarea {
+          width: 100%; padding: 8px 10px 8px 32px;
+          font-size: 13px; border: 0.5px solid rgba(0,0,0,0.18);
+          border-radius: 8px; background: #fafafa; color: #111; outline: none;
+          font-family: inherit; transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .input-wrap input:focus, .input-wrap select:focus, .input-wrap textarea:focus {
+          border-color: rgba(0,0,0,0.35); box-shadow: 0 0 0 3px rgba(99,88,255,0.07);
+        }
+        .input-wrap input::placeholder, .input-wrap textarea::placeholder { color: #bbb; }
+        .input-wrap textarea { padding-top: 8px; resize: vertical; min-height: 60px; }
+
+        /* EMPTY STATE */
+        .empty { text-align: center; padding: 2rem; color: #bbb; font-size: 13px; }
+        .empty i { font-size: 28px; display: block; margin-bottom: 8px; }
+
+        /* MODAL */
+        .modal-overlay {
+          display: none; position: fixed; inset: 0;
+          background: rgba(0,0,0,0.3); z-index: 200;
+          align-items: center; justify-content: center;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal {
+          background: #fff; border-radius: 12px; padding: 1.5rem;
+          width: 100%; max-width: 420px;
+          border: 0.5px solid rgba(0,0,0,0.1);
+        }
+        .modal-header {
+          display: flex; align-items: center; justify-content: space-between;
+          margin-bottom: 1.25rem;
+        }
+        .modal-title { font-size: 15px; font-weight: 600; }
+        .modal .field { margin-bottom: 12px; }
+        .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 1.25rem; }
+
+        /* TOAST */
+        .toast-wrap { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 999; display: flex; flex-direction: column; gap: 8px; }
+        .toast {
+          display: flex; align-items: center; gap: 8px;
+          padding: 10px 16px; border-radius: 8px; font-size: 13px;
+          animation: slideIn 0.2s ease;
+        }
+        .toast.success { background: #eaf3de; color: #3b6d11; border: 0.5px solid #97c459; }
+        .toast.error { background: #fcebeb; color: #a32d2d; border: 0.5px solid #f09595; }
+
+        @keyframes slideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .spin { animation: spin 1s linear infinite; }
+
+        @media (max-width: 700px) {
+          .stats-grid { grid-template-columns: 1fr; }
+          .content-grid { grid-template-columns: 1fr; }
+          .form-row, .form-row-2 { grid-template-columns: 1fr; }
+          .create-card { grid-column: auto; }
+        }
+
+        /* MODAL BACKDROP */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.35);
+    z-index: 999;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(3px);
+}
+
+/* SHOW MODAL */
+.modal-overlay.open {
+    display: flex;
+}
+
+/* MODAL BOX */
+.modal {
+    background: #fff;
+    border-radius: 14px;
+    padding: 20px;
+    width: 100%;
+    max-width: 420px;
+    border: 1px solid rgba(0,0,0,0.08);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    animation: pop 0.2s ease;
+}
+
+/* ANIMATION */
+@keyframes pop {
+    from {
+        transform: scale(0.95);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* MODAL HEADER */
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.modal-title {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+/* FIELD */
+.field {
+    margin-bottom: 12px;
+}
+
+.field label {
+    font-size: 12px;
+    color: #555;
+    font-weight: 500;
+    display: block;
+    margin-bottom: 5px;
+}
+
+/* INPUT */
+.input-wrap {
+    position: relative;
+}
+
+.input-wrap i {
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    font-size: 14px;
+    color: #aaa;
+}
+
+.input-wrap input,
+.input-wrap textarea {
+    width: 100%;
+    padding: 8px 10px 8px 32px;
+    border-radius: 8px;
+    border: 1px solid rgba(0,0,0,0.15);
+    background: #fafafa;
+    font-size: 13px;
+    outline: none;
+}
+
+.input-wrap textarea {
+    min-height: 70px;
+    resize: vertical;
+}
+
+/* FOOTER */
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 15px;
+}
+    .search-row{
+    display:flex;
+    gap:8px;
+    margin-bottom:12px;
+    flex-wrap:wrap;
+}
+
+.search-row input,
+.search-row select{
+    padding:8px;
+    border:1px solid #ddd;
+    border-radius:8px;
+}
+    </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+    <div class="header-left">
+        <div class="header-logo"><i class="ti ti-checklist"></i></div>
+        <span class="header-title">Task Tracker</span>
+    </div>
+    <div class="header-right">
+        <span style="font-size:13px;color:#888;" id="userEmail"></span>
+        <button class="btn btn-ghost" onclick="openCreateUserPage()">
+            <i class="ti ti-user-plus"></i> Users
+        </button>
+        <button class="btn btn-danger" onclick="logout()">
+            <i class="ti ti-logout"></i> Logout
+        </button>
+    </div>
+</header>
+
+<div class="main">
+
+    <!-- STATS -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon blue"><i class="ti ti-folder"></i></div>
+            <div>
+                <div class="stat-label">Total Projects</div>
+                <div class="stat-value" id="totalProjects">0</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon green"><i class="ti ti-subtask"></i></div>
+            <div>
+                <div class="stat-label">Total Tasks</div>
+                <div class="stat-value" id="totalTasks">0</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon orange"><i class="ti ti-clock-exclamation"></i></div>
+            <div>
+                <div class="stat-label">Due Today</div>
+                <div class="stat-value" id="dueToday">0</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="content-grid">
+
+        <!-- PROJECTS -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">Projects</span>
+                <button class="btn btn-primary btn-sm" onclick="openCreateProject()">
+                    <i class="ti ti-plus"></i> New Project
+                </button>
+            </div>
+            <div id="projectsList">
+                <div class="empty"><i class="ti ti-folder-off"></i><span>No projects yet</span></div>
+            </div>
+            <div class="pagination" id="projectPagination"></div>
+        </div>
+
+        <!-- TASKS -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title" id="taskSectionTitle">All Tasks</span>
+                <button class="btn btn-ghost btn-sm" onclick="loadAllTasks()">
+                    <i class="ti ti-refresh"></i> All
+                </button>
+            </div>
+            <div class="filter-row">
+                <div class="search-row">
+
+                    <input
+                            type="text"
+                            id="searchQuery"
+                            placeholder="Search tasks..."
+                    />
+
+                    <select id="searchStatus">
+                        <option value="">All Statuses</option>
+                        <option value="TODO">Todo</option>
+                        <option value="IN_PROGRESS">In Progress</option>
+                        <option value="COMPLETED">Completed</option>
+                    </select>
+
+                    <select id="searchPriority">
+                        <option value="">All Priorities</option>
+                        <option value="LOW">Low</option>
+                        <option value="MEDIUM">Medium</option>
+                        <option value="HIGH">High</option>
+                    </select>
+
+                    <button class="btn btn-primary" onclick="searchTasks()">
+                        Search
+                    </button>
+
+                </div>
+                <button class="filter-btn active" onclick="filterTasks('ALL', this)">All</button>
+                <button class="filter-btn" onclick="filterTasks('TODO', this)">Todo</button>
+                <button class="filter-btn" onclick="filterTasks('IN_PROGRESS', this)">In Progress</button>
+                <button class="filter-btn" onclick="filterTasks('COMPLETED', this)">Completed</button>
+                <button class="filter-btn" onclick="filterTasks('DUE_TODAY', this)">Due Today</button>
+            </div>
+            <div id="tasksList">
+                <div class="empty"><i class="ti ti-checkbox"></i><span>No tasks found</span></div>
+            </div>
+        </div>
+
+        <!-- CREATE TASK -->
+        <div class="card create-card">
+            <div class="card-header">
+                <span class="card-title">Create New Task</span>
+            </div>
+            <div class="form-row">
+                <div class="field">
+                    <label>Title *</label>
+                    <div class="input-wrap">
+                        <i class="ti ti-text-size"></i>
+                        <input type="text" id="taskTitle" placeholder="Task title" />
+                    </div>
+                </div>
+                <div class="field">
+                    <label>Priority</label>
+                    <div class="input-wrap">
+                        <i class="ti ti-flag"></i>
+                        <select id="taskPriority">
+                            <option value="LOW">Low</option>
+                            <option value="MEDIUM">Medium</option>
+                            <option value="HIGH">High</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="field">
+                    <label>Due Date</label>
+                    <div class="input-wrap">
+                        <i class="ti ti-calendar"></i>
+                        <input type="date" id="taskDueDate" />
+                    </div>
+                </div>
+            </div>
+            <div class="form-row-2">
+                <div class="field">
+                    <label>Project ID *</label>
+                    <div class="input-wrap">
+                        <i class="ti ti-folder"></i>
+                        <input type="number" id="taskProjectId" placeholder="e.g. 1" />
+                    </div>
+                </div>
+                <div class="field">
+                    <label>Assignee ID</label>
+                    <div class="input-wrap">
+                        <i class="ti ti-user"></i>
+                        <input type="number" id="taskAssigneeId" placeholder="Optional" />
+                    </div>
+                </div>
+            </div>
+            <div class="field" style="margin-bottom: 12px;">
+                <label>Description</label>
+                <div class="input-wrap">
+                    <i class="ti ti-align-left" style="position:absolute;top:10px;left:10px;"></i>
+                    <textarea id="taskDescription" placeholder="Task description…"></textarea>
+                </div>
+            </div>
+            <button class="btn btn-primary" id="createTaskBtn" onclick="createTask()">
+                <i class="ti ti-circle-plus"></i> Create Task
+            </button>
+        </div>
+        <div class="modal-overlay" id="userModal">
+
+            <div class="modal">
+
+                <div class="modal-header">
+                    <span class="modal-title">Users</span>
+
+                    <button class="icon-btn" onclick="closeUserModal()">
+                        <i class="ti ti-x"></i>
+                    </button>
+                </div>
+
+                <!-- Users will be rendered here -->
+                <div id="usersList"></div>
+
+                <!-- Pagination goes HERE -->
+                <div class="pagination" id="userPagination"></div>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<!-- CREATE PROJECT MODAL -->
+<div class="modal-overlay" id="projectModal">
+    <div class="modal">
+        <div class="modal-header">
+            <span class="modal-title">New Project</span>
+            <button class="icon-btn" onclick="closeProjectModal()"><i class="ti ti-x"></i></button>
+        </div>
+        <form id="projectForm" onsubmit="return false;">
+            <div class="field">
+                <label>Project Name *</label>
+                <div class="input-wrap">
+                    <i class="ti ti-folder"></i>
+                    <input type="text" id="projectName" placeholder="e.g. Website Redesign" />
+                </div>
+            </div>
+            <div class="field">
+                <label>Description</label>
+                <div class="input-wrap">
+                    <i class="ti ti-align-left" style="position:absolute;top:10px;left:10px;"></i>
+                    <textarea id="projectDescription" placeholder="Optional description…"></textarea>
+                </div>
+            </div>
+            <div class="field">
+                <label>Owner ID</label>
+                <div class="input-wrap">
+                    <i class="ti ti-user"></i>
+                    <input type="number" id="projectOwnerId" placeholder="e.g. 1" />
+                </div>
+            </div>
+        </form>
+        <div class="modal-footer">
+            <button class="btn btn-ghost" onclick="closeProjectModal()">Cancel</button>
+            <button class="btn btn-primary" id="createProjectBtn" onclick="submitCreateProject()">
+                <i class="ti ti-circle-plus"></i> Create Project
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- EDIT TASK MODAL -->
+<div class="modal-overlay" id="editTaskModal">
+    <div class="modal">
+        <div class="modal-header">
+            <span class="modal-title">Edit Task</span>
+            <button class="icon-btn" onclick="closeEditTaskModal()"><i class="ti ti-x"></i></button>
+        </div>
+        <input type="hidden" id="editTaskId" />
+        <div class="field">
+            <label>Title *</label>
+            <div class="input-wrap">
+                <i class="ti ti-text-size"></i>
+                <input type="text" id="editTaskTitle" placeholder="Task title" />
+            </div>
+        </div>
+        <div class="field">
+            <label>Description</label>
+            <div class="input-wrap">
+                <i class="ti ti-align-left" style="top:10px;"></i>
+                <textarea id="editTaskDescription" placeholder="Description…"></textarea>
+            </div>
+        </div>
+        <div class="field">
+            <label>Priority</label>
+            <div class="input-wrap">
+                <i class="ti ti-flag"></i>
+                <select id="editTaskPriority">
+                    <option value="LOW">Low</option>
+                    <option value="MEDIUM">Medium</option>
+                    <option value="HIGH">High</option>
+                </select>
+            </div>
+        </div>
+        <div class="field">
+            <label>Status</label>
+            <div class="input-wrap">
+                <i class="ti ti-loader"></i>
+                <select id="editTaskStatus">
+                    <option value="TODO">Todo</option>
+                    <option value="IN_PROGRESS">In Progress</option>
+                    <option value="COMPLETED">Completed</option>
+                </select>
+            </div>
+        </div>
+        <div class="field">
+            <label>Due Date</label>
+            <div class="input-wrap">
+                <i class="ti ti-calendar"></i>
+                <input type="date" id="editTaskDueDate" />
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-ghost" onclick="closeEditTaskModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="submitEditTask()">
+                <i class="ti ti-check"></i> Save Changes
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- EDIT PROJECT MODAL -->
+<div class="modal-overlay" id="editProjectModal">
+    <div class="modal">
+        <div class="modal-header">
+            <span class="modal-title">Edit Project</span>
+            <button class="icon-btn" onclick="closeEditProjectModal()"><i class="ti ti-x"></i></button>
+        </div>
+        <input type="hidden" id="editProjectId" />
+        <div class="field">
+            <label>Project Name *</label>
+            <div class="input-wrap">
+                <i class="ti ti-folder"></i>
+                <input type="text" id="editProjectName" placeholder="Project name" />
+            </div>
+        </div>
+        <div class="field">
+            <label>Description</label>
+            <div class="input-wrap">
+                <i class="ti ti-align-left" style="top:10px;"></i>
+                <textarea id="editProjectDescription" placeholder="Optional description…"></textarea>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-ghost" onclick="closeEditProjectModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="submitEditProject()">
+                <i class="ti ti-check"></i> Save Changes
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="projectTasksModal">
+    <div class="modal">
+
+        <div class="modal-header">
+            <span class="modal-title" id="projectTasksTitle">Project Tasks</span>
+
+            <button class="icon-btn" onclick="closeProjectTasksModal()">
+                <i class="ti ti-x"></i>
+            </button>
+        </div>
+
+        <!-- 🔥 ADD THIS HERE -->
+        <div class="filter-row" style="margin-bottom:10px;">
+            <button class="filter-btn" onclick="filterProjectTasks('')">All</button>
+            <button class="filter-btn" onclick="filterProjectTasks('TODO')">Todo</button>
+            <button class="filter-btn" onclick="filterProjectTasks('IN_PROGRESS')">In Progress</button>
+            <button class="filter-btn" onclick="filterProjectTasks('COMPLETED')">Completed</button>
+        </div>
+
+        <div id="projectTasksList"></div>
+
+        <div class="pagination" id="projectTasksPagination"></div>
+
+        <div class="modal-footer">
+            <button class="btn btn-ghost" onclick="closeProjectTasksModal()">Close</button>
+        </div>
+
+    </div>
+</div>
+
+<!-- COMMENTS MODAL -->
+<div class="modal-overlay" id="commentsModal">
+    <div class="modal" style="max-width:500px; height:600px; display:flex; flex-direction:column;">
+
+        <div class="modal-header">
+            <span class="modal-title">Task Comments</span>
+            <button class="icon-btn" onclick="closeComments()">
+                <i class="ti ti-x"></i>
+            </button>
+        </div>
+
+        <!-- COMMENTS LIST -->
+        <div id="commentsList" style="
+            flex:1;
+            overflow-y:auto;
+            padding:10px;
+            background:#fafafa;
+            border-radius:8px;
+            margin-bottom:10px;
+        ">
+        </div>
+
+        <!-- INPUT -->
+        <div style="display:flex; gap:6px;">
+            <input id="commentInput" type="text" placeholder="Write a comment..."
+                   style="flex:1; padding:8px; border-radius:8px; border:1px solid #ddd;" />
+
+            <button class="btn btn-primary" onclick="sendComment()">
+                Send
+            </button>
+        </div>
+
+        <input type="hidden" id="currentTaskId" />
+    </div>
+</div>
+
+
+<script src="js/dashboard.js"></script>
+</body>
+</html>
